@@ -1,0 +1,11 @@
+{
+  "title": "barber website test",
+  "description": "A mobile-friendly barber shop and salon site showcasing services, prices, hours, and gallery highlights, with easy WhatsApp appointment booking for local customers.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
