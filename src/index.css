@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', Arial, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --color-ink: #0b0b0b;
+  --color-panel: #111111;
+  --color-ivory: #f5f1e8;
+  --color-gold: #c9a24b;
+  --color-highlight: #e6c875;
+  --color-muted: #c1baae;
+  --color-line: #382e1d;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 94px;
+  }
+  body { @apply bg-ink font-sans text-base leading-relaxed text-ivory; }
+  :focus-visible { outline: 2px solid var(--color-highlight); outline-offset: 4px; }
+  ::selection { @apply bg-highlight text-ink; }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-full max-w-[1260px] px-5 sm:px-8 lg:px-12; }
+  .section { @apply py-14 sm:py-[76px]; }
+  .panel { @apply rounded-xl border border-line bg-panel; }
+  .eyebrow { @apply flex items-center gap-3 text-sm font-semibold uppercase tracking-[.17em] text-gold; }
+  .eyebrow::before { @apply h-px w-6 shrink-0 bg-gold/60 content-['']; }
+  .button { @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md border px-4 py-2.5 text-center text-sm font-bold sm:px-5; }
+  .button-gold { @apply border-gold bg-gold text-ink hover:border-highlight hover:bg-highlight; }
+  .button-outline { @apply border-gold/70 text-highlight hover:border-highlight hover:bg-gold/10; }
+  .nav-link { @apply flex min-h-11 items-center text-sm font-medium text-muted hover:text-highlight; }
+  .nav-link[aria-current] { @apply text-highlight; }
+  .social { @apply inline-grid size-11 shrink-0 place-items-center rounded-md border border-gold/55 text-gold; }
+  a.social:hover, button.social:hover { @apply bg-gold/10 text-highlight; }
+  .skip-link { @apply fixed left-4 top-4 z-50 -translate-y-24 rounded bg-highlight px-4 py-2 font-semibold text-ink focus:translate-y-0; }
+  .floating-chat { @apply fixed z-30 flex items-center gap-2 rounded-full; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .floating-chat:hover > :last-child { @apply bg-highlight; }
+  .gallery-frame { background: radial-gradient(ellipse at 52% 39%, #211b12, #111 70%); }
+  .map-frame { background: #15130f; }
+  .tool-art { mask-image: radial-gradient(ellipse 67% 65% at 50% 48%, black 53%, transparent 96%); }
+  .hero-art { @apply relative mx-auto w-full max-w-[580px]; height: clamp(240px, 70vw, 390px); }
+  .hero-art img { object-position: 77% 50%; }
+  .hero-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #080808, transparent 20%, transparent 80%, #080808), linear-gradient(90deg, #080808, transparent 12%, transparent 90%, #080808); }
+  @media (width < 48rem) {
+    .hero { display: flex; flex-direction: column; }
+    .hero-art { order: 1; }
+  }
+  @media (width >= 48rem) {
+    .hero-art { position: absolute; inset: 0 0 0 auto; height: 100%; width: 67%; max-width: 1140px; }
+    .hero-art img { object-position: 76% 52%; }
+    .hero-art::after { background: linear-gradient(90deg, #080808 0%, #080808d9 12%, transparent 47%), linear-gradient(0deg, #080808, transparent 21%, transparent 91%, #080808); }
+    .floating-chat { right: max(24px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); }
+  }
+}
