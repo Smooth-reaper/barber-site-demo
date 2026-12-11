@@ -1,13 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 // Replace these placeholders with the business's verified details before publishing.
 const business = '[BUSINESS NAME]'
-const town = '[TOWN/CITY]'
-const phone = '[PHONE NUMBER]'
-const address = '[STREET ADDRESS]'
+const phone = '0690983658'
 const whatsappNumber = '27680983658'
-const instagramUrl = ''
-const facebookUrl = ''
+const instagramUrl = 'https://www.instagram.com/invites/contact/?utm_source=ig_contact_invite&utm_medium=copy_link&utm_content=110h9nka'
+const facebookUrl = 'https://www.facebook.com/share/1CKoUqARwb/'
 const mapsEmbedUrl = ''
 const bookingUrl = `https://wa.me/${whatsappNumber}?text=Hi%2C%20I%27d%20like%20to%20book%20an%20appointment`
 const navigation = ['Home', 'Services', 'Gallery', 'Prices', 'Reviews', 'Hours', 'Contact']
@@ -21,7 +19,13 @@ const services = [
   ['Shave and hot towel', 'A close shave finished with a warm towel.', 'Gold straight razor on a folded towel'],
 ]
 const prices = [['Chiskop', 'R35'], ['Cut only', 'R50'], ['Cut and dye', 'R100']]
-const gallery = ['Before · 01', 'After · 01', 'Finished style · 01', 'Before · 02', 'After · 02', 'Finished style · 02']
+const gallery = ['Before · 01', 'After · 01', 'Before · 02', 'After · 02']
+const galleryPhotos = [
+  ['profile-before', 'Side profile before the haircut, with fuller curls'],
+  ['profile-after', 'Side profile after the haircut, with a sharp fade and short curls'],
+  ['front-before', 'Front view before the haircut, with fuller curls'],
+  ['front-after', 'Front view after the haircut, with a close crop and clean hairline'],
+] as const
 const openingHours = [
   { label: 'Monday to Friday', start: 8, end: 19, display: '8am – 7pm' },
   { label: 'Saturday and Sunday', start: 8, end: 17, display: '8am – 5pm' },
@@ -55,11 +59,20 @@ function Art({ file, alt, fallback, hero = false }: { file: string; alt: string;
     : <img src={`${import.meta.env.BASE_URL}lounge/${file}.webp`} alt={alt} onError={() => setFailed(true)} loading={hero ? 'eager' : 'lazy'} fetchPriority={hero ? 'high' : undefined} width={hero ? 1460 : 204} height={hero ? 973 : 230} className="size-full object-cover" />
 }
 
-function Brand() {
-  return <a href="#home" className="inline-flex min-h-11 w-fit items-center gap-3" aria-label={`${business} home`}>
+function GalleryPhoto({ file, alt }: { file: string; alt: string }) {
+  const [failed, setFailed] = useState(false)
+  return <div className="relative mb-3 grid w-full shrink-0 place-items-center overflow-hidden rounded-md bg-ink text-center text-muted aspect-[369/823]">
+    {failed
+      ? <div role="img" aria-label={`${alt} (photo unavailable)`} className="grid justify-items-center gap-2 p-2"><Icon name="image" size={28} />Photo unavailable</div>
+      : <img src={`${import.meta.env.BASE_URL}lounge/gallery/${file}.webp`} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className="absolute inset-0 size-full object-contain" />}
+  </div>
+}
+
+function Brand({ name = business }: { name?: string }) {
+  return <a href="#home" className="inline-flex min-h-11 w-fit items-center gap-3" aria-label={`${name} home`}>
     <span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/55 text-gold"><Icon name="scissors" size={19} /></span>
     <span className="grid gap-1 leading-none">
-      <span className="font-display text-[18px] font-semibold tracking-wide text-gold sm:text-[20px]">{business}</span>
+      <span style={{ "--figma-make-local-effect-type": "DROP_SHADOW", boxShadow: "rgba(0, 0, 0, 0.25) 0px 4px 4px 3px" } as CSSProperties} className="font-display text-[18px] font-semibold tracking-wide text-gold sm:text-[20px]">{name}</span>
       <span className="text-xs font-medium tracking-[.16em] text-muted">BARBER SHOP &amp; SALON</span>
     </span>
   </a>
@@ -69,11 +82,11 @@ function BookingLink({ id, children }: { id: string; children: ReactNode }) {
   return <a id={id} href={bookingUrl} target="_blank" rel="noopener noreferrer" className="button button-gold"><Icon name="whatsapp" size={20} />{children}</a>
 }
 
-function SectionTitle({ label, title, description, centred = true }: { label: string; title: string; description?: string; centred?: boolean }) {
+function SectionTitle({ label, title, description, centred = true, highlightDescription = false }: { label: string; title: string; description?: string; centred?: boolean; highlightDescription?: boolean }) {
   return <div className={`mb-8 sm:mb-10 ${centred ? 'text-center' : ''}`}>
     <p className={`eyebrow ${centred ? 'justify-center after:h-px after:w-6 after:bg-gold/60' : ''}`}>{label}</p>
     <h2 className="mt-3 font-display text-4xl leading-[1.13] text-ivory sm:text-5xl">{title}</h2>
-    {description && <p className={`mt-4 max-w-xl text-muted ${centred ? 'mx-auto' : ''}`}>{description}</p>}
+    {description && <p className={`mt-4 max-w-xl ${highlightDescription ? 'bg-ink text-gold italic' : 'text-muted'} ${centred ? 'mx-auto' : ''}`}>{description}</p>}
   </div>
 }
 
@@ -99,11 +112,123 @@ function HoursStatus() {
 function SocialLink({ url, name }: { url: string; name: 'instagram' | 'facebook' }) {
   const label = name === 'instagram' ? 'Instagram' : 'Facebook'
   return url
-    ? <a className="social" href={url} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon name={name} /></a>
+    ? <a className="group inline-flex min-h-11 w-full min-w-0 items-center gap-3 rounded-md border border-gold/55 px-3 py-2 text-gold hover:bg-gold/10" href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>
+        <Icon name={name} />
+        <span className="min-w-0 text-sm">
+          <span className="block font-semibold">{label}</span>
+          <span className="block wrap-anywhere text-muted underline underline-offset-2 group-hover:text-highlight">{url}</span>
+        </span>
+      </a>
     : <span className="inline-flex items-center gap-2 text-sm text-muted"><span className="social"><Icon name={name} /></span>[{label} link]</span>
 }
 
+function useHeroMotion() {
+  const heroRef = useRef<HTMLElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const wordsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const hero = heroRef.current
+    const stage = stageRef.current
+    const words = wordsRef.current
+    if (!hero || !stage || !words) return
+
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let revision = 0
+    let teardown: (() => void) | undefined
+    function configure() {
+      const request = ++revision
+      teardown?.()
+      teardown = undefined
+      if (preference.matches) return
+
+      void import('./chair-scene').then(({ createChairScene }) => {
+        if (request !== revision) return
+        const chair = createChairScene(stage!)
+        let frame = 0
+        let progress = 1
+        let canReplay = true
+        const duration = 3600
+
+        function play() {
+          cancelAnimationFrame(frame)
+          const start = performance.now()
+          const distance = Math.min(36, window.innerWidth * .035)
+          const tick = (now: number) => {
+            const t = Math.max(0, Math.min(1, (now - start) / duration))
+            progress = t * t * (3 - 2 * t)
+            chair.draw(progress)
+            words!.style.transform = t === 1 ? '' : `translateX(${(progress - 1) * distance}px)`
+            frame = t === 1 ? 0 : requestAnimationFrame(tick)
+          }
+          tick(start)
+        }
+
+        function checkTop() {
+          // Use two thresholds so a small scroll near the top doesn't restart the turn.
+          const heroTop = hero!.getBoundingClientRect().top
+          if (heroTop < -135) {
+            canReplay = true
+            if (frame) {
+              cancelAnimationFrame(frame)
+              frame = 0
+              progress = 1
+              words!.style.transform = ''
+              chair.draw(progress)
+            }
+          } else if (heroTop >= -32 && canReplay) {
+            canReplay = false
+            play()
+          }
+        }
+
+        const resize = new ResizeObserver(() => {
+          chair.resize()
+          chair.draw(progress)
+        })
+        const onContextLost = () => {
+          teardown?.()
+          teardown = undefined
+        }
+        teardown = () => {
+          resize.disconnect()
+          window.removeEventListener('scroll', checkTop)
+          chair.canvas.removeEventListener('webglcontextlost', onContextLost)
+          cancelAnimationFrame(frame)
+          words!.style.transform = ''
+          delete stage!.dataset.chairReady
+          chair.dispose()
+        }
+
+        chair.resize()
+        chair.draw(progress)
+        checkTop()
+        stage!.dataset.chairReady = ''
+        resize.observe(stage!)
+        window.addEventListener('scroll', checkTop, { passive: true })
+        chair.canvas.addEventListener('webglcontextlost', onContextLost)
+      }).catch(() => {
+        // Unsupported graphics or an interrupted download: keep the original photo.
+        if (request !== revision) return
+        teardown?.()
+        teardown = undefined
+      })
+    }
+
+    configure()
+    preference.addEventListener('change', configure)
+    return () => {
+      revision++
+      preference.removeEventListener('change', configure)
+      teardown?.()
+    }
+  }, [])
+
+  return { heroRef, stageRef, wordsRef }
+}
+
 export default function App() {
+  const { heroRef, stageRef, wordsRef } = useHeroMotion()
   const [menuOpen, setMenuOpen] = useState(false)
   const [current, setCurrent] = useState(() => window.location.hash.slice(1) || 'home')
   useEffect(() => {
@@ -123,7 +248,7 @@ export default function App() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="sticky top-0 z-20 border-b border-line bg-ink">
       <div className="shell flex min-h-[76px] items-center justify-between gap-4">
-        <Brand />
+        <Brand name="THANDO'S" />
         <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex xl:gap-8">{navLinks()}</nav>
         <a id="whatsapp-header" href={bookingUrl} target="_blank" rel="noopener noreferrer" className="button button-outline hidden !min-h-11 !px-4 lg:inline-flex" aria-label="Book now on WhatsApp"><Icon name="whatsapp" size={17} /> Book now</a>
         <button id="menu-toggle" type="button" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)} className="social lg:hidden"><Icon name={menuOpen ? 'close' : 'menu'} /></button>
@@ -134,13 +259,18 @@ export default function App() {
     </header>
 
     <main id="main">
-      <section id="home" className="hero relative isolate overflow-hidden border-b border-line bg-[#080808]">
-        <div className="hero-art"><Art file="chair" alt="Black leather barber chair with a polished gold frame" fallback="scissors" hero /></div>
+      <section id="home" ref={heroRef} className="hero relative isolate overflow-hidden border-b border-line bg-[#080808]">
+        <div className="hero-art">
+          <div ref={stageRef} className="chair-stage pointer-events-none absolute inset-0" aria-hidden="true" />
+          <Art file="chair" alt="Black leather barber chair with a polished gold frame" fallback="scissors" hero />
+        </div>
         <div className="shell relative grid items-center md:min-h-[550px]">
           <div className="max-w-[640px] pb-5 pt-12 md:py-20">
-            <p className="eyebrow">{town}, South Africa</p>
-            <h1 className="mt-5 font-display text-[clamp(2.85rem,8.8vw,5.65rem)] leading-[1.01] tracking-[-.048em] text-ivory">Sharp cuts.<br /><em className="font-normal text-gold">Sharper style.</em></h1>
-            <p className="mt-5 max-w-[410px] text-base leading-relaxed text-muted sm:text-lg">Precision cuts, fresh styling and a little time to look after yourself.</p>
+            <div ref={wordsRef}>
+              <p className="eyebrow pt-[2px]">DURBAN, South Africa</p>
+              <h1 className="mt-5 font-display text-[clamp(2.85rem,8.8vw,5.65rem)] leading-[1.01] tracking-[-.048em] text-ivory">Sharp cuts.<br /><em className="font-normal text-gold">Sharper style.</em></h1>
+              <p className="mt-5 max-w-[410px] text-base leading-relaxed text-muted sm:text-lg">Precision cuts, fresh styling and a little time to look after yourself.</p>
+            </div>
             <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
               <BookingLink id="whatsapp-hero">Book on WhatsApp</BookingLink>
               <a href="#prices" className="button button-outline">View Prices <Icon name="arrow" size={17} /></a>
@@ -157,7 +287,7 @@ export default function App() {
       </div>
 
       <section id="services" className="section shell">
-        <SectionTitle label="The service menu" title="Grooming, done right." description="From a quick trim to a fresh new look, find the service that suits you." />
+        <SectionTitle label="The service menu" title="Grooming, done right." description="From a quick trim to a fresh new look, find the service that suits you." highlightDescription />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {services.map(([name, description, alt], index) => <article key={name} className="panel overflow-hidden text-center">
             <div className="tool-art mx-auto aspect-[204/230] w-[110px] sm:w-[130px]"><Art file={`tool-${index}`} alt={alt} fallback="scissors" /></div>
@@ -176,7 +306,7 @@ export default function App() {
 
       <section id="prices" className="section border-y border-line bg-panel">
         <div className="shell grid gap-2 md:grid-cols-[.85fr_1.15fr] md:items-center md:gap-12">
-          <div><SectionTitle label="Price list" title="Know before you go." description="Prices may change. Message us to confirm." centred={false} /></div>
+          <div><SectionTitle label="Price list" title="Know before you go." description="Prices may change. Message us to confirm." centred={false} highlightDescription /></div>
           <dl className="panel divide-y divide-line bg-ink px-5 sm:px-7">
             {prices.map(([service, price]) => <div key={service} className="flex min-h-[68px] items-baseline gap-3 py-4 sm:gap-5">
               <dt className="text-ivory sm:text-lg">{service}</dt><span aria-hidden="true" className="min-w-3 flex-1 border-b-2 border-dotted border-gold/55" /><dd className="font-display text-2xl text-highlight">{price}</dd>
@@ -186,10 +316,10 @@ export default function App() {
       </section>
 
       <section id="gallery" className="section shell">
-        <SectionTitle label="The gallery" title="A closer look." description="Before-and-after cuts and finished styles." />
-        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 md:gap-4">
-          {gallery.map(label => <figure key={label} className="gallery-frame flex aspect-[4/3] flex-col justify-between rounded-xl border border-gold/50 p-3 sm:p-5">
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center text-muted"><span className="text-gold"><Icon name="image" size={28} /></span>Replace with real photos</div>
+        <SectionTitle label="The gallery" title="A closer look." description="Before-and-after cuts and finished styles." highlightDescription />
+        <div className="grid grid-cols-2 gap-3 md:gap-4">
+          {gallery.map((label, index) => <figure key={label} className="gallery-frame flex aspect-[4/3] flex-col justify-between rounded-xl border border-gold/50 p-3 sm:p-5">
+            <GalleryPhoto file={galleryPhotos[index][0]} alt={galleryPhotos[index][1]} />
             <figcaption className="border-t border-line pt-2 text-sm font-medium text-highlight">{label}</figcaption>
           </figure>)}
         </div>
@@ -197,7 +327,7 @@ export default function App() {
 
       <section id="reviews" className="section border-y border-line bg-panel">
         <div className="shell">
-          <SectionTitle label="Client reviews" title="What clients say." description="Reviews on this page come from real customers once added. The cards below are placeholders." />
+          <SectionTitle label="Client reviews" title="What clients say." description="Reviews on this page come from real customers once added. The cards below are placeholders." highlightDescription />
           <div className="grid gap-4 md:grid-cols-3">
             {[1, 2, 3].map(number => <article key={number} className="panel bg-ink p-6">
               <div className="flex items-center justify-between gap-2"><span aria-hidden="true" className="tracking-[.18em] text-gold">★★★★★</span><span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Placeholder</span></div>
@@ -231,8 +361,8 @@ export default function App() {
               <div className="grid justify-items-center gap-2 rounded-lg bg-ink px-4 py-3 text-gold"><Icon name="pin" size={27} /><p className="text-sm text-ivory">[Google Maps embed]</p></div>
             </div>}
           <div className="mt-5 grid gap-3 text-muted">
-            <p className="flex items-start gap-3"><span className="text-gold"><Icon name="pin" size={19} /></span><span>{address}, {town}, South Africa</span></p>
-            <p className="flex items-start gap-3"><span className="text-gold"><Icon name="phone" size={19} /></span>{phone.startsWith('[') ? phone : <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="min-h-11 underline">{phone}</a>}</p>
+            <p className="flex items-center justify-center gap-3 font-inria"><span className="font-inria text-gold"><Icon name="pin" size={19} /></span><span className="font-inria">[AMAZIMNTOTI], [DURBAN], South Africa</span></p>
+            <p className="flex items-center justify-center gap-3 font-inria"><span className="font-inria text-gold"><Icon name="phone" size={19} /></span><a href={`tel:${phone}`} className="inline-flex min-h-11 items-center underline">{phone}</a></p>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <BookingLink id="whatsapp-contact">Book on WhatsApp</BookingLink><SocialLink name="instagram" url={instagramUrl} /><SocialLink name="facebook" url={facebookUrl} />
@@ -243,9 +373,9 @@ export default function App() {
 
     <footer className="border-t border-line bg-[#080808] pb-24 pt-8 text-gold">
       <div className="shell flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
-        <Brand />
+        <Brand name="THANDO'S" />
         <p className="text-sm">Mon–Fri 8am–7pm <span aria-hidden="true">·</span> Sat–Sun 8am–5pm</p>
-        <p className="text-sm">Website by [YOUR NAME]</p>
+        <p className="text-sm">Website by AURIONA STUDIO</p>
       </div>
     </footer>
 
