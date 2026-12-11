@@ -29,5 +29,13 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->
+ <script>
+document.addEventListener('click', function (e) {
+  var link = e.target.closest('a[href*="wa.me"]');
+  if (link && window.gtag) {
+    gtag('event', 'whatsapp_click', { link_url: link.href });
+  }
+});
+</script>
   </body>
 </html>
